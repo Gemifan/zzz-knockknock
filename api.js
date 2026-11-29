@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   const { messages, system_prompt } = req.body;
   
-  const DEEPSEEK_KEY = "sk-3fab3d6f236c4a0dbf7f2beeb756a793";
+  const DEEPSEEK_KEY = process.env.DEEPSEEK_KEY;
 
   try {
     const response = await fetch("https://api.deepseek.com/chat/completions", {
