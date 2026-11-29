@@ -5,357 +5,479 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>敲敲</title>
+<title>敲敲 - Knock Knock</title>
 <style>
 :root{
   --bg:#0b0b0d;--panel:#141418;--panel2:#1c1c22;--text:#eaeaea;--muted:#8a8a93;
   --accent:#f5d90a;--accent2:#b8a000;--me:#f5d90a;--meText:#111;--other:#23232b;
-  --danger:#ff4d5a;--line:#232329;--unread:#f5d90a;--read:#53bdeb;
+  --line:#232329;--read:#53bdeb;--danger:#ff4d5a;--green:#3ddc84;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#050506;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
 body{display:flex;align-items:center;justify-content:center}
 .app{width:100%;max-width:430px;height:100dvh;max-height:932px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;border:1px solid #222;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 @media(max-width:480px){.app{border-radius:0;border:none;height:100dvh;max-height:none}}
-.page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .25s ease;will-change:transform}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .35s cubic-bezier(0.22, 1, 0.36, 1);z-index:10}
 .page.hidden{display:none}
 .page.slide-in{transform:translateX(100%)}
 .page.slide-in.active{transform:translateX(0)}
 
-.topbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top));flex-shrink:0}
-.icon-btn{background:transparent;border:none;color:var(--muted);font-size:22px;width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
-.icon-btn:active{background:#23232b}
-.topbar .title{flex:1;font-weight:700;font-size:17px}
-.topbar .sub{font-size:12px;color:var(--muted);font-weight:400}
+/* 登录页 */
+.auth-box{padding:40px 24px;display:flex;flex-direction:column;justify-content:center;height:100%;background:radial-gradient(circle at 50% 10%, #1a1a20 0%, var(--bg) 70%)}
+.auth-box h1{color:var(--accent);text-align:center;margin-bottom:30px;font-size:32px;letter-spacing:2px;font-weight:900;font-style:italic;text-shadow:0 0 20px rgba(245,217,10,0.3);}
+.auth-box input{width:100%;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:16px;border-radius:12px;font-size:16px;margin-bottom:16px;outline:none;transition:all .3s ease}
+.auth-box input:focus{border-color:var(--accent);box-shadow:0 0 15px rgba(245,217,10,0.15);transform:translateY(-2px)}
+.auth-box button{width:100%;background:var(--accent);color:#111;border:none;padding:16px;border-radius:12px;font-weight:800;font-size:16px;margin-bottom:16px;transition:all .2s ease;cursor:pointer;font-style:italic;}
+.auth-box button:active{transform:scale(0.96)}
+.auth-box .toggle{color:var(--muted);text-align:center;font-size:14px;cursor:pointer;transition:color .2s;}
+.auth-box .toggle:active{color:var(--accent)}
 
-.list-search{padding:8px 14px 10px;flex-shrink:0}
-.list-search input{width:100%;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:10px 14px;border-radius:12px;font-size:15px;outline:none}
-.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.contact-item{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #1a1a20}
-.contact-item:active{background:#17171c}
-.contact-item .avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:700;font-size:18px;flex-shrink:0;position:relative;overflow:hidden}
-.contact-item .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.contact-item .info{flex:1;min-width:0}
-.contact-item .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.contact-item .name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.contact-item .time{font-size:12px;color:var(--muted);flex-shrink:0}
-.contact-item .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px}
-.contact-item .preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.contact-item .badge{background:var(--unread);color:#111;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;flex-shrink:0}
+/* 顶栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(14px,env(safe-area-inset-top));flex-shrink:0;z-index:20;}
+.topbar h2{margin:0;font-size:22px;color:var(--accent);font-weight:900;font-style:italic;letter-spacing:1px;}
+.icon-btn{background:transparent;border:none;color:var(--muted);font-size:14px;padding:8px;cursor:pointer;transition:color .2s;}
+.icon-btn:active{color:var(--accent)}
 
-.chat-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top));flex-shrink:0}
-.chat-header .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:700;flex-shrink:0;overflow:hidden}
-.chat-header .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.chat-header .meta{flex:1;min-width:0}
-.chat-header .name{font-weight:600;font-size:15px}
-.chat-header .status{font-size:12px;color:var(--muted)}
-.chat{flex:1;overflow-y:auto;padding:16px 14px 20px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;background:radial-gradient(circle at 20% 10%, #14141a 0%, var(--bg) 60%)}
-.msg{max-width:78%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word;animation:pop .18s ease-out;position:relative}
-@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
-.msg.other{align-self:flex-start;background:var(--other);border-bottom-left-radius:4px}
-.msg.me{align-self:flex-end;background:var(--me);color:var(--meText);border-bottom-right-radius:4px}
-.msg.system{align-self:center;background:transparent;color:var(--muted);font-size:12px;padding:4px 8px}
-.msg .t{display:inline-block;font-size:10px;opacity:.6;margin-left:6px;vertical-align:bottom}
-.tick{display:inline-block;margin-left:4px;font-size:12px;color:var(--muted);transition:color .3s}
-.tick.read{color:var(--read)}
-.typing{align-self:flex-start;background:var(--other);padding:10px 12px;border-radius:14px;border-bottom-left-radius:4px;display:flex;gap:4px}
-.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
-.typing span:nth-child(2){animation-delay:.2s}
-.typing span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.composer{display:flex;gap:8px;padding:10px 12px;background:#101014;border-top:1px solid var(--line);padding-bottom:max(10px,env(safe-area-inset-bottom));flex-shrink:0}
-.composer input{flex:1;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:12px 14px;border-radius:12px;font-size:16px;outline:none}
-.composer input:focus{border-color:var(--accent2)}
-.composer button{background:var(--accent);color:#111;border:none;padding:0 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
-.composer button:disabled{opacity:.4}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px}
-.overlay.hidden{display:none}
-.card{width:min(360px,100%);background:var(--panel);border:1px solid #2a2a32;border-radius:18px;padding:22px;text-align:center}
-.card h2{margin:0 0 8px;font-size:20px}
-.card p{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5}
-.card input{width:100%;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:12px 14px;border-radius:12px;font-size:16px;outline:none;margin-bottom:14px}
-.card button{width:100%;background:var(--accent);color:#111;border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+/* 列表 */
+.list{flex:1;overflow-y:auto;padding:8px 0;}
+.contact-item{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;border-bottom:1px solid #1a1a20;transition:all .15s ease;}
+.contact-item:active{background:#17171c;transform:scale(0.98);border-radius:12px;}
+.contact-item .avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg, var(--accent), var(--accent2));color:#111;display:grid;place-items:center;font-weight:900;font-size:22px;position:relative;box-shadow:0 4px 10px rgba(245,217,10,0.2);}
+.dot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:var(--green);border:2px solid var(--bg);transition:background .3s;}
+.dot.offline{background:#555;box-shadow:none;}
+.contact-item .info{flex:1;min-width:0;}
+.contact-item .row1{display:flex;justify-content:space-between;align-items:baseline;}
+.contact-item .name{font-weight:700;font-size:16px;}
+.contact-item .time{font-size:12px;color:var(--muted);}
+.contact-item .row2{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.contact-item .preview{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+.badge{background:var(--accent);color:#111;font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px;margin-left:8px;animation:popIn .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+
+.add-friend-box{padding:12px 16px;display:flex;gap:10px;background:var(--panel);}
+.add-friend-box input{flex:1;background:var(--panel2);border:1px solid #333;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none;transition:border-color .3s;}
+.add-friend-box input:focus{border-color:var(--accent);}
+.add-friend-box button{background:var(--accent);border:none;padding:0 18px;border-radius:10px;font-weight:900;cursor:pointer;color:#111;transition:transform .2s;}
+.add-friend-box button:active{transform:scale(0.92);}
+
+/* 聊天页 */
+.chat-header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top));position:relative;z-index:20;}
+.chat-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg, transparent, rgba(245,217,10,0.5), transparent);}
+.chat-header .back-btn{font-size:28px;color:var(--accent);padding:0 10px 0 0;background:none;border:none;cursor:pointer;line-height:1;transition:transform .2s;}
+.chat-header .back-btn:active{transform:translateX(-4px);}
+.chat-header .title{flex:1;}
+.chat-header .name{font-weight:800;font-size:17px;font-style:italic;}
+.chat-header .status{font-size:12px;color:var(--accent);height:16px;opacity:0.8;transition:all .3s;}
+.chat{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 20% 10%, #14141a 0%, var(--bg) 60%);}
+.msg{max-width:82%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.45;word-break:break-word;position:relative;animation:msgIn .25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;transform-origin:bottom;}
+@keyframes msgIn{from{transform:scale(0.8) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.msg.other{align-self:flex-start;background:var(--other);border-bottom-left-radius:4px;}
+.msg.me{align-self:flex-end;background:var(--me);color:var(--meText);border-bottom-right-radius:4px;box-shadow:0 4px 12px rgba(245,217,10,0.15);}
+.msg .time{font-size:10px;opacity:0.6;margin-top:6px;text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:4px;}
+.tick{display:inline-block;font-size:12px;color:rgba(0,0,0,0.3);transition:color .3s;}
+.tick.read{color:var(--read);}
+.composer{display:flex;gap:10px;padding:12px 14px;background:#101014;border-top:1px solid var(--line);padding-bottom:max(12px,env(safe-area-inset-bottom));}
+.composer input{flex:1;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:14px 18px;border-radius:20px;font-size:16px;outline:none;transition:all .3s;}
+.composer input:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(245,217,10,0.1);}
+.composer button{background:var(--accent);color:#111;border:none;width:48px;height:48px;border-radius:50%;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:all .2s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
+.composer button:active{transform:scale(0.88) rotate(-15deg);}
+.composer button:disabled{opacity:0.5;transform:none;}
+
+/* 自定义弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.active{opacity:1;pointer-events:auto;}
+.dialog{background:var(--panel);border:1px solid #333;border-radius:16px;padding:24px;width:min(320px, 90%);transform:scale(0.9);transition:transform .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
+.overlay.active .dialog{transform:scale(1);}
+.dialog h3{margin:0 0 12px;color:var(--danger);font-size:18px;}
+.dialog p{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.5;}
+.dialog-actions{display:flex;gap:12px;}
+.dialog-actions button{flex:1;padding:12px;border-radius:10px;border:none;font-weight:700;cursor:pointer;transition:all .2s;}
+.dialog-actions .cancel{background:#2a2a32;color:#fff;}
+.dialog-actions .confirm{background:var(--danger);color:#fff;}
+.dialog-actions button:active{transform:scale(0.95);}
 </style>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getDatabase, ref, push, set, onChildAdded, onValue, query, limitToLast, onDisconnect, serverTimestamp, update, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBJO_Zhp1lkpz6up53DiTdLwvaZ6TOiZSE",
+    authDomain: "knocknock-zzz.firebaseapp.com",
+    databaseURL: "https://knocknock-zzz-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "knocknock-zzz",
+    storageBucket: "knocknock-zzz.firebasestorage.app",
+    messagingSenderId: "678349487843",
+    appId: "1:678349487843:web:1d7388d4e5ae08344e8fd6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const $ = s => document.querySelector(s);
+  const pageAuth = $("#pageAuth"), pageList = $("#pageList"), pageChat = $("#pageChat");
+  const emailInput = $("#email"), passInput = $("#password"), authBtn = $("#authBtn"), toggleAuth = $("#toggleAuth");
+  const friendsList = $("#friendsList"), friendEmailInput = $("#friendEmail"), addFriendBtn = $("#addFriendBtn");
+  const logoutBtn = $("#logoutBtn"), backBtn = $("#backBtn");
+  const chatName = $("#chatName"), chatStatus = $("#chatStatus"), chatEl = $("#chat"), msgInput = $("#msgInput"), sendBtn = $("#sendBtn");
+
+  // 弹窗相关
+  const delOverlay = $("#delOverlay"), delName = $("#delName"), delCancel = $("#delCancel"), delConfirm = $("#delConfirm");
+  let friendToDelete = null;
+
+  let isLoginMode = true, currentUser = null, currentFriendEmail = null, roomId = null;
+  let isWindowFocused = true;
+  let unsubMessages = null, unsubTyping = null;
+
+  window.addEventListener("focus", () => { isWindowFocused = true; markAllRead(); });
+  window.addEventListener("blur", () => isWindowFocused = false);
+
+  toggleAuth.onclick = () => {
+    isLoginMode = !isLoginMode;
+    $("#authTitle").textContent = isLoginMode ? "登录敲敲" : "注册账号";
+    authBtn.textContent = isLoginMode ? "进入频道" : "建立身份";
+    toggleAuth.textContent = isLoginMode ? "没有账号？去注册" : "已有账号？去登录";
+  };
+
+  authBtn.onclick = async () => {
+    const email = emailInput.value.trim(), pass = passInput.value.trim();
+    if(!email || !pass) return alert("请输入邮箱和密码");
+    authBtn.disabled = true;
+    try {
+      if(isLoginMode) await signInWithEmailAndPassword(auth, email, pass);
+      else await createUserWithEmailAndPassword(auth, email, pass);
+    } catch(e) { alert("错误：" + e.message); }
+    authBtn.disabled = false;
+  };
+
+  logoutBtn.onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, user => {
+    if(user) {
+      currentUser = user;
+      pageAuth.classList.add("hidden");
+      pageList.classList.remove("hidden");
+      
+      const myStatusRef = ref(db, `status/${currentUser.uid}`);
+      onDisconnect(myStatusRef).set('offline').then(() => {
+        set(myStatusRef, 'online');
+      });
+      
+      loadFriends();
+    } else {
+      currentUser = null;
+      pageAuth.classList.remove("hidden");
+      pageList.classList.add("hidden");
+      pageChat.classList.add("hidden");
+    }
+  });
+
+  addFriendBtn.onclick = () => {
+    const friendEmail = friendEmailInput.value.trim().toLowerCase();
+    
+    // 严格校验邮箱格式
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!friendEmail) return alert("请输入邮箱");
+    if(!emailRegex.test(friendEmail)) return alert("请输入正确的邮箱格式（如 name@example.com）");
+    if(friendEmail === currentUser.email.toLowerCase()) return alert("不能添加自己");
+    
+    const safeKey = friendEmail.replace(/[.#$[\]]/g, '_');
+    const myRef = ref(db, `users/${currentUser.uid}/friends/${safeKey}`);
+    
+    // 先检查是否已经是好友
+    get(myRef).then(snap => {
+      if(snap.exists()) {
+        alert("该用户已经是你的好友了");
+      } else {
+        set(myRef, { email: friendEmail });
+        friendEmailInput.value = "";
+      }
+    });
+  };
+
+  function loadFriends() {
+    const friendsRef = ref(db, `users/${currentUser.uid}/friends`);
+    onValue(friendsRef, (snapshot) => {
+      friendsList.innerHTML = "";
+      const data = snapshot.val();
+      if(!data) {
+        friendsList.innerHTML = "<div style='padding:30px;text-align:center;color:#666;font-size:14px;'>还没有好友，输入对方邮箱添加</div>";
+        return;
+      }
+      
+      Object.values(data).forEach(friend => {
+        if(!friend.email) return;
+        
+        const safeKey = friend.email.replace(/[.#$[\]]/g, '_');
+        const displayName = friend.email.split("@")[0];
+        const rId = [currentUser.email, friend.email].sort().join("_").replace(/[@.]/g, "-");
+        
+        const div = document.createElement("div");
+        div.className = "contact-item";
+        div.id = `friend_${safeKey}`;
+        div.innerHTML = `
+          <div class="avatar">
+            ${displayName[0].toUpperCase()}
+            <div class="dot offline" id="dot_${safeKey}"></div>
+          </div>
+          <div class="info">
+            <div class="row1">
+              <div class="name">${displayName}</div>
+              <div class="time" id="time_${safeKey}"></div>
+            </div>
+            <div class="row2">
+              <div class="preview" id="preview_${safeKey}">点击开始聊天</div>
+              <div class="badge" id="badge_${safeKey}" style="display:none">0</div>
+            </div>
+          </div>
+        `;
+        
+        div.onclick = () => openChat(friend.email, displayName, rId, safeKey);
+        
+        // 长按删除好友
+        let pressTimer;
+        div.addEventListener('touchstart', (e) => {
+          pressTimer = setTimeout(() => {
+            friendToDelete = { email: friend.email, displayName, safeKey };
+            delName.textContent = displayName;
+            delOverlay.classList.add('active');
+          }, 600); // 长按 600ms 触发
+        });
+        div.addEventListener('touchend', () => clearTimeout(pressTimer));
+        div.addEventListener('touchmove', () => clearTimeout(pressTimer));
+        // 兼容鼠标右键/长按
+        div.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          friendToDelete = { email: friend.email, displayName, safeKey };
+          delName.textContent = displayName;
+          delOverlay.classList.add('active');
+        });
+
+        friendsList.appendChild(div);
+
+        // 监听最后一条消息
+        const lastMsgRef = query(ref(db, `messages/${rId}`), limitToLast(1));
+        onValue(lastMsgRef, (msgSnap) => {
+          const msgs = msgSnap.val();
+          if(msgs) {
+            const lastMsg = Object.values(msgs)[0];
+            const isMe = lastMsg.uid === currentUser.uid;
+            const t = new Date(lastMsg.timestamp);
+            document.getElementById(`time_${safeKey}`).textContent = t.getHours() + ":" + String(t.getMinutes()).padStart(2,'0');
+            document.getElementById(`preview_${safeKey}`).textContent = (isMe ? "我: " : "") + lastMsg.text;
+            
+            if(!isMe && currentFriendEmail !== friend.email) {
+              const badge = document.getElementById(`badge_${safeKey}`);
+              badge.style.display = "inline-block";
+              badge.textContent = parseInt(badge.textContent || 0) + 1;
+            }
+          }
+        });
+      });
+    });
+  }
+
+  // 删除好友逻辑
+  delCancel.onclick = () => { delOverlay.classList.remove('active'); friendToDelete = null; };
+  delConfirm.onclick = () => {
+    if(friendToDelete) {
+      const myRef = ref(db, `users/${currentUser.uid}/friends/${friendToDelete.safeKey}`);
+      remove(myRef).then(() => {
+        delOverlay.classList.remove('active');
+        friendToDelete = null;
+      });
+    }
+  };
+
+  function openChat(friendEmail, displayName, rId, safeKey) {
+    currentFriendEmail = friendEmail;
+    roomId = rId;
+    
+    chatName.textContent = displayName;
+    chatStatus.textContent = ""; 
+    pageList.classList.add("hidden");
+    pageChat.classList.remove("hidden");
+    requestAnimationFrame(() => pageChat.classList.add("active"));
+    chatEl.innerHTML = "";
+    
+    const badge = document.getElementById(`badge_${safeKey}`);
+    if(badge) badge.style.display = "none";
+
+    const msgRef = ref(db, `messages/${roomId}`);
+    const q = query(msgRef, limitToLast(50));
+    
+    if(unsubMessages) unsubMessages();
+    
+    unsubMessages = onChildAdded(q, (snapshot) => {
+      const msg = snapshot.val();
+      const isMe = msg.uid === currentUser.uid;
+      
+      if(document.getElementById(`msg_${snapshot.key}`)) return;
+
+      const d = document.createElement("div");
+      d.className = `msg ${isMe ? 'me' : 'other'}`;
+      d.id = `msg_${snapshot.key}`;
+      
+      const timeStr = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      let tickHtml = isMe ? `<span class="tick ${msg.read?'read':''}">✓✓</span>` : '';
+      
+      d.innerHTML = `
+        ${msg.text.replace(/\n/g, '<br>')}
+        <div class="time">${timeStr} ${tickHtml}</div>
+      `;
+      
+      chatEl.appendChild(d);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      
+      if(isWindowFocused && !isMe && !msg.read) {
+         update(ref(db, `messages/${roomId}/${snapshot.key}`), { read: true });
+      }
+    });
+
+    const typingRef = ref(db, `typing/${roomId}/${friendEmail.replace(/[.#$[\]]/g, '_')}`);
+    if(unsubTyping) unsubTyping();
+    unsubTyping = onValue(typingRef, (snap) => {
+      if(snap.val() === true) {
+        chatStatus.textContent = "正在输入...";
+      } else {
+        chatStatus.textContent = "在线";
+      }
+    });
+  }
+
+  function markAllRead() {
+    if(!roomId) return;
+    const msgRef = ref(db, `messages/${roomId}`);
+    get(msgRef).then(snapshot => {
+      snapshot.forEach(child => {
+        const msg = child.val();
+        if(msg.uid !== currentUser.uid && !msg.read) {
+          update(ref(db, `messages/${roomId}/${child.key}`), { read: true });
+        }
+      });
+    });
+  }
+
+  backBtn.onclick = () => {
+    pageChat.classList.remove("active");
+    setTimeout(() => {
+      pageChat.classList.add("hidden");
+      pageList.classList.remove("hidden");
+    }, 350);
+    if(unsubMessages) unsubMessages();
+    if(unsubTyping) unsubTyping();
+    currentFriendEmail = null;
+    roomId = null;
+  };
+
+  let typingTimer;
+  msgInput.addEventListener("input", () => {
+    if(!roomId) return;
+    const myTypingRef = ref(db, `typing/${roomId}/${currentUser.email.replace(/[.#$[\]]/g, '_')}`);
+    set(myTypingRef, true);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      set(myTypingRef, false);
+    }, 2000);
+  });
+
+  sendBtn.onclick = () => {
+    const text = msgInput.value.trim();
+    if(!text || !roomId) return;
+    msgInput.value = "";
+    
+    set(ref(db, `typing/${roomId}/${currentUser.email.replace(/[.#$[\]]/g, '_')}`), false);
+
+    if(text.startsWith("#AI")) {
+      const prompt = text.replace("#AI", "").trim();
+      if(!prompt) return alert("请在 #AI 后面输入你要问的话");
+      
+      fetch("https://zzz-knockknock-4.onrender.com/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: prompt }],
+          system_prompt: "你是一个聊天辅助工具。请直接输出一段适合发给朋友的回复，不要带任何解释、不要带引号。"
+        })
+      }).then(r => r.json()).then(data => {
+        if(data.reply) {
+          msgInput.value = data.reply;
+        } else {
+          alert("AI 服务器没响应，稍后再试");
+        }
+      }).catch(e => alert("AI 请求失败"));
+      return;
+    }
+    
+    const newMsgRef = push(ref(db, `messages/${roomId}`));
+    set(newMsgRef, {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      text: text,
+      timestamp: Date.now(),
+      read: false
+    });
+  };
+
+  msgInput.addEventListener("keydown", e => {
+    if(e.key === "Enter") sendBtn.click();
+  });
+
+</script>
 </head>
 <body>
 <div class="app">
-  <section id="pageList" class="page">
-    <header class="topbar">
-      <div class="title">敲敲<div class="sub">代理人在线</div></div>
-      <button class="icon-btn" id="notifyBtn">🔔</button>
-    </header>
-    <div class="list-search">
-      <input id="searchInput" type="text" placeholder="搜索代理人…" autocomplete="off">
+  <section id="pageAuth" class="page">
+    <div class="auth-box">
+      <h1 id="authTitle">登录敲敲</h1>
+      <input id="email" type="email" placeholder="输入邮箱 (如: anby@zzz.com)" autocomplete="off">
+      <input id="password" type="password" placeholder="输入密码 (至少6位)">
+      <button id="authBtn">进入频道</button>
+      <div id="toggleAuth" class="toggle">没有账号？去注册</div>
     </div>
-    <div id="contactList" class="list"></div>
+  </section>
+
+  <section id="pageList" class="page hidden">
+    <header class="topbar">
+      <h2><span style="color:#fff">Knock</span> Knock</h2>
+      <button class="icon-btn" id="logoutBtn">退出</button>
+    </header>
+    <div class="add-friend-box">
+      <input id="friendEmail" type="email" placeholder="输入好友邮箱添加">
+      <button id="addFriendBtn">添加</button>
+    </div>
+    <div id="friendsList" class="list"></div>
   </section>
 
   <section id="pageChat" class="page slide-in hidden">
     <header class="chat-header">
-      <button class="icon-btn" id="backBtn">‹</button>
-      <div class="avatar" id="chatAvatar">安</div>
-      <div class="meta">
-        <div class="name" id="chatName">安比</div>
-        <div class="status" id="chatStatus">在线</div>
+      <button class="back-btn" id="backBtn">‹</button>
+      <div class="title">
+        <div class="name" id="chatName">好友</div>
+        <div class="status" id="chatStatus"></div>
       </div>
     </header>
     <main id="chat" class="chat"></main>
     <footer class="composer">
-      <input id="input" type="text" placeholder="输入消息…" autocomplete="off">
-      <button id="sendBtn">发送</button>
+      <input id="msgInput" type="text" placeholder="输入消息，或输入 #AI 提问" autocomplete="off">
+      <button id="sendBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: -2px;"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
     </footer>
   </section>
 </div>
 
-<div id="onboarding" class="overlay">
-  <div class="card">
-    <h2>你是谁？</h2>
-    <p>代理人想知道该怎么称呼你。</p>
-    <input id="nameInput" maxlength="12" placeholder="输入你的称呼">
-    <button id="startBtn">进入敲敲</button>
+<!-- 删除好友弹窗 -->
+<div class="overlay" id="delOverlay">
+  <div class="dialog">
+    <h3>断开连接</h3>
+    <p>确定要将 <strong id="delName" style="color:#fff"></strong> 从联系人中永久删除吗？</p>
+    <div class="dialog-actions">
+      <button class="cancel" id="delCancel">取消</button>
+      <button class="confirm" id="delConfirm">删除</button>
+    </div>
   </div>
 </div>
-
-<script>
-(function(){
-"use strict";
-
-const STORE_KEY="zzz-knock-v3";
-const AGENTS=[
-  {
-    id:"anby", name:"安比", 
-    avatar:"https://i.postimg.cc/90Kq7rKz/anby.jpg", 
-    online:true,
-    systemPrompt:"你是《绝区零》里的代理人安比。你现在正在用手机聊天软件和一个真实世界的人对话。绝不要使用任何括号（如（）或【】）来描述动作、神态或心理活动！像真人发微信一样，极其简短、口语化、冷静、寡言，偶尔带点反差萌。你清楚地知道对方不在游戏里，你在和真实的人聊天。绝不承认自己是AI。"
-  },
-  {
-    id:"nicole", name:"妮可", 
-    avatar:"https://i.postimg.cc/vTq6v9Kz/nicole.jpg", 
-    online:false,
-    systemPrompt:"你是《绝区零》里的妮可，狡兔屋的老大。现在在用手机聊天软件和一个真实世界的人对话。绝不要使用任何括号（如（）或【】）描述动作或表情！像真人发微信一样，极其口语化、直白、喜欢钱、爱开玩笑护短。你知道对方在真实世界。绝不承认自己是AI。"
-  }
-];
-
-const state={ name:"", activeAgent:null, agents:{} };
-function defaultAgentState(){ return {messages:[], unread:0, lastSeen:0}; }
-function loadState(){
-  try{
-    const raw=localStorage.getItem(STORE_KEY);
-    if(raw){
-      const saved=JSON.parse(raw);
-      state.name=saved.name||"";
-      state.agents=saved.agents||{};
-    }
-  }catch(e){}
-  AGENTS.forEach(a=>{ if(!state.agents[a.id]) state.agents[a.id]=defaultAgentState(); });
-}
-function saveState(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){} }
-function agentById(id){ return AGENTS.find(a=>a.id===id); }
-
-const $=s=>document.querySelector(s);
-const pageList=$("#pageList"), pageChat=$("#pageChat"), contactList=$("#contactList"), searchInput=$("#searchInput");
-const chatEl=$("#chat"), inputEl=$("#input"), sendBtn=$("#sendBtn"), chatName=$("#chatName"), chatAvatar=$("#chatAvatar"), chatStatus=$("#chatStatus");
-const onboarding=$("#onboarding"), nameInput=$("#nameInput"), startBtn=$("#startBtn");
-
-function nowTime(){ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
-function formatListTime(ts){ if(!ts) return ""; const d=new Date(ts), now=new Date(); if(d.toDateString()===now.toDateString()) return nowTime(); return (d.getMonth()+1)+"/"+d.getDate(); }
-
-// ================= 列表渲染 =================
-function renderList(){
-  const q=(searchInput.value||"").trim().toLowerCase();
-  contactList.innerHTML="";
-  AGENTS.forEach(a=>{
-    const as=state.agents[a.id];
-    const last=as.messages.length?as.messages[as.messages.length-1]:null;
-    if(q && a.name.toLowerCase().indexOf(q)<0) return;
-
-    const item=document.createElement("div"); item.className="contact-item";
-    item.onclick=()=>openChat(a.id);
-
-    const av=document.createElement("div"); av.className="avatar";
-    av.innerHTML = `<img src="${a.avatar}">`;
-    
-    if(a.online){ 
-      const dot=document.createElement("span"); 
-      dot.style.cssText="position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid #0b0b0d;"; 
-      av.appendChild(dot); 
-    }
-
-    const info=document.createElement("div"); info.className="info";
-    const row1=document.createElement("div"); row1.className="row1";
-    row1.innerHTML=`<div class="name">${a.name}</div><div class="time">${formatListTime(last?last.t:0)}</div>`;
-    
-    const row2=document.createElement("div"); row2.className="row2";
-    let preview = last? (last.who==="me"?"你: ":"")+last.text : "还没有消息";
-    row2.innerHTML=`<div class="preview">${preview}</div>`;
-    if(as.unread>0){ const bd=document.createElement("div"); bd.className="badge"; bd.textContent=as.unread; row2.appendChild(bd); }
-
-    info.appendChild(row1); info.appendChild(row2);
-    item.appendChild(av); item.appendChild(info);
-    contactList.appendChild(item);
-  });
-}
-
-// ================= 聊天页 =================
-let isGenerating=false;
-
-function openChat(id){
-  state.activeAgent=id; const a=agentById(id), as=state.agents[id];
-  as.unread=0; saveState();
-  chatName.textContent=a.name; 
-  chatAvatar.innerHTML = `<img src="${a.avatar}">`;
-  chatStatus.textContent=a.online?"在线":"离线";
-  
-  pageList.classList.add("hidden"); pageChat.classList.remove("hidden");
-  requestAnimationFrame(()=>pageChat.classList.add("active"));
-  
-  renderMessages(); inputEl.value=""; setTimeout(()=>inputEl.focus(),100);
-
-  if(as.messages.length===0){
-    pushMessage(a, a.id==="anby"?"喂，能听到吗？":"哟，新面孔。", "other");
-  }
-}
-
-function closeChat(){
-  pageChat.classList.remove("active");
-  setTimeout(()=>{ pageChat.classList.add("hidden"); pageList.classList.remove("hidden"); renderList(); },250);
-  const as=state.agents[state.activeAgent]; if(as) { as.lastSeen=Date.now(); saveState(); }
-  state.activeAgent=null;
-}
-
-function renderMessages(){
-  const as=state.agents[state.activeAgent];
-  chatEl.innerHTML="";
-  if(!as) return;
-  as.messages.forEach(m=>renderMsgDOM(m));
-  scrollBottom();
-}
-
-function renderMsgDOM(m){
-  const d=document.createElement("div");
-  d.className=`msg ${m.who}`;
-  
-  let html = m.text;
-  if(m.who==="me"){
-    html += `<span class="t">${nowTime()}</span><span class="tick ${m.read?'read':''}">✓✓</span>`;
-  } else if (m.who==="other") {
-    html += `<span class="t">${nowTime()}</span>`;
-  }
-  d.innerHTML = html;
-  chatEl.appendChild(d);
-  scrollBottom();
-  return d;
-}
-
-function scrollBottom(){ chatEl.scrollTop = chatEl.scrollHeight; }
-
-function pushMessage(agent, text, who){
-  const as=state.agents[agent.id];
-  const msg={text, who, t:Date.now(), read:false};
-  as.messages.push(msg); as.lastSeen=Date.now(); saveState();
-
-  if(state.activeAgent===agent.id){
-    const el = renderMsgDOM(msg);
-    return el;
-  } else if (who==="other") {
-    as.unread=(as.unread||0)+1; saveState();
-  }
-}
-
-function showTyping(){
-  if(document.getElementById("typing")) return;
-  const d=document.createElement("div"); d.className="typing"; d.id="typing";
-  d.innerHTML="<span></span><span></span><span></span>";
-  chatEl.appendChild(d); scrollBottom();
-}
-function hideTyping(){ const t=document.getElementById("typing"); if(t) t.remove(); }
-
-// ================= 核心：调用 Render 后端 =================
-async function callDeepSeek(agent, history) {
-  const messages = history.slice(-10).map(m => ({
-    role: m.who === "me" ? "user" : "assistant",
-    content: m.text
-  }));
-
-  // 你的 Render 后端地址
-  const BACKEND_URL = "https://zzz-knockknock-4.onrender.com/api";
-
-  try {
-    const res = await fetch(BACKEND_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: messages,
-        system_prompt: agent.systemPrompt
-      })
-    });
-    
-    const data = await res.json();
-    if(data.reply) {
-      // 强行用正则把可能残留的括号删掉（双保险）
-      let cleanText = data.reply.replace(/（.*?）/g, '').replace(/\(.*?\)/g, '').replace(/【.*?】/g, '').replace(/\[.*?\]/g, '').trim();
-      return cleanText || "……";
-    }
-    return "（信号不好，没听清）";
-  } catch (error) {
-    return "（连接中断，再发一次试试）";
-  }
-}
-
-// ================= 交互逻辑 =================
-async function sendUserMsg(){
-  const text = inputEl.value.trim();
-  if(!text || isGenerating) return;
-  const agent = agentById(state.activeAgent);
-  const as = state.agents[agent.id];
-  
-  inputEl.value="";
-  // 发送消息
-  const msgEl = pushMessage(agent, text, "me");
-  
-  // 延迟变成已读（双蓝勾）
-  setTimeout(() => {
-    const tick = msgEl.querySelector(".tick");
-    if(tick) tick.classList.add("read");
-    as.messages[as.messages.length-1].read = true;
-    saveState();
-  }, 1000);
-
-  // 请求 AI
-  isGenerating = true;
-  showTyping();
-  try {
-    const reply = await callDeepSeek(agent, as.messages);
-    hideTyping();
-    pushMessage(agent, reply, "other");
-  } catch(e) {
-    hideTyping();
-    pushMessage(agent, "信号断断续续的，你刚才说什么？", "other");
-  }
-  isGenerating = false;
-}
-
-// ================= 绑定事件 =================
-$("#notifyBtn").onclick = () => { alert("通知功能在网页预览里受限，套壳成 App 后可用"); };
-$("#backBtn").onclick = closeChat;
-searchInput.oninput = renderList;
-sendBtn.onclick = sendUserMsg;
-inputEl.onkeydown = e => { if(e.key==="Enter") sendUserMsg(); };
-
-startBtn.onclick = () => {
-  const n = nameInput.value.trim();
-  if(!n) return;
-  state.name=n; saveState();
-  onboarding.classList.add("hidden");
-  renderList();
-};
-
-// ================= 启动 =================
-loadState();
-if(state.name) onboarding.classList.add("hidden");
-renderList();
-
-})();
-</script>
 </body>
 </html>
