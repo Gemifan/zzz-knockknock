@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>敲敲</title>
+<style>
+:root{
+  --bg:#0b0b0d;--panel:#141418;--panel2:#1c1c22;--text:#eaeaea;--muted:#8a8a93;
+  --accent:#f5d90a;--accent2:#b8a000;--me:#f5d90a;--meText:#111;--other:#23232b;
+  --danger:#ff4d5a;--line:#232329;--unread:#f5d90a;--read:#53bdeb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050506;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}
+.app{width:100%;max-width:430px;height:100dvh;max-height:932px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;border:1px solid #222;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@media(max-width:480px){.app{border-radius:0;border:none;height:100dvh;max-height:none}}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .25s ease;will-change:transform}
+.page.hidden{display:none}
+.page.slide-in{transform:translateX(100%)}
+.page.slide-in.active{transform:translateX(0)}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top));flex-shrink:0}
+.icon-btn{background:transparent;border:none;color:var(--muted);font-size:22px;width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.icon-btn:active{background:#23232b}
+.topbar .title{flex:1;font-weight:700;font-size:17px}
+.topbar .sub{font-size:12px;color:var(--muted);font-weight:400}
+
+.list-search{padding:8px 14px 10px;flex-shrink:0}
+.list-search input{width:100%;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:10px 14px;border-radius:12px;font-size:15px;outline:none}
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.contact-item{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #1a1a20}
+.contact-item:active{background:#17171c}
+.contact-item .avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:700;font-size:18px;flex-shrink:0;position:relative;overflow:hidden}
+.contact-item .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.contact-item .info{flex:1;min-width:0}
+.contact-item .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.contact-item .name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-item .time{font-size:12px;color:var(--muted);flex-shrink:0}
+.contact-item .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px}
+.contact-item .preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-item .badge{background:var(--unread);color:#111;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;flex-shrink:0}
+
+.chat-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#17171c,#101014);border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top));flex-shrink:0}
+.chat-header .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:700;flex-shrink:0;overflow:hidden}
+.chat-header .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.chat-header .meta{flex:1;min-width:0}
+.chat-header .name{font-weight:600;font-size:15px}
+.chat-header .status{font-size:12px;color:var(--muted)}
+.chat{flex:1;overflow-y:auto;padding:16px 14px 20px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;background:radial-gradient(circle at 20% 10%, #14141a 0%, var(--bg) 60%)}
+.msg{max-width:78%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word;animation:pop .18s ease-out;position:relative}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.msg.other{align-self:flex-start;background:var(--other);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--me);color:var(--meText);border-bottom-right-radius:4px}
+.msg.system{align-self:center;background:transparent;color:var(--muted);font-size:12px;padding:4px 8px}
+.msg .t{display:inline-block;font-size:10px;opacity:.6;margin-left:6px;vertical-align:bottom}
+.tick{display:inline-block;margin-left:4px;font-size:12px;color:var(--muted);transition:color .3s}
+.tick.read{color:var(--read)}
+.typing{align-self:flex-start;background:var(--other);padding:10px 12px;border-radius:14px;border-bottom-left-radius:4px;display:flex;gap:4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{display:flex;gap:8px;padding:10px 12px;background:#101014;border-top:1px solid var(--line);padding-bottom:max(10px,env(safe-area-inset-bottom));flex-shrink:0}
+.composer input{flex:1;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:12px 14px;border-radius:12px;font-size:16px;outline:none}
+.composer input:focus{border-color:var(--accent2)}
+.composer button{background:var(--accent);color:#111;border:none;padding:0 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+.composer button:disabled{opacity:.4}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px}
+.overlay.hidden{display:none}
+.card{width:min(360px,100%);background:var(--panel);border:1px solid #2a2a32;border-radius:18px;padding:22px;text-align:center}
+.card h2{margin:0 0 8px;font-size:20px}
+.card p{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5}
+.card input{width:100%;background:var(--panel2);border:1px solid #2a2a32;color:var(--text);padding:12px 14px;border-radius:12px;font-size:16px;outline:none;margin-bottom:14px}
+.card button{width:100%;background:var(--accent);color:#111;border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="pageList" class="page">
+    <header class="topbar">
+      <div class="title">敲敲<div class="sub">代理人在线</div></div>
+      <button class="icon-btn" id="notifyBtn">🔔</button>
+    </header>
+    <div class="list-search">
+      <input id="searchInput" type="text" placeholder="搜索代理人…" autocomplete="off">
+    </div>
+    <div id="contactList" class="list"></div>
+  </section>
+
+  <section id="pageChat" class="page slide-in hidden">
+    <header class="chat-header">
+      <button class="icon-btn" id="backBtn">‹</button>
+      <div class="avatar" id="chatAvatar">安</div>
+      <div class="meta">
+        <div class="name" id="chatName">安比</div>
+        <div class="status" id="chatStatus">在线</div>
+      </div>
+    </header>
+    <main id="chat" class="chat"></main>
+    <footer class="composer">
+      <input id="input" type="text" placeholder="输入消息…" autocomplete="off">
+      <button id="sendBtn">发送</button>
+    </footer>
+  </section>
+</div>
+
+<div id="onboarding" class="overlay">
+  <div class="card">
+    <h2>你是谁？</h2>
+    <p>代理人想知道该怎么称呼你。</p>
+    <input id="nameInput" maxlength="12" placeholder="输入你的称呼">
+    <button id="startBtn">进入敲敲</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const STORE_KEY="zzz-knock-v3";
+const AGENTS=[
+  {
+    id:"anby", name:"安比", 
+    avatar:"https://i.postimg.cc/90Kq7rKz/anby.jpg", 
+    online:true,
+    systemPrompt:"你是《绝区零》里的代理人安比。你现在正在用手机聊天软件和一个真实世界的人对话。绝不要使用任何括号（如（）或【】）来描述动作、神态或心理活动！像真人发微信一样，极其简短、口语化、冷静、寡言，偶尔带点反差萌。你清楚地知道对方不在游戏里，你在和真实的人聊天。绝不承认自己是AI。"
+  },
+  {
+    id:"nicole", name:"妮可", 
+    avatar:"https://i.postimg.cc/vTq6v9Kz/nicole.jpg", 
+    online:false,
+    systemPrompt:"你是《绝区零》里的妮可，狡兔屋的老大。现在在用手机聊天软件和一个真实世界的人对话。绝不要使用任何括号（如（）或【】）描述动作或表情！像真人发微信一样，极其口语化、直白、喜欢钱、爱开玩笑护短。你知道对方在真实世界。绝不承认自己是AI。"
+  }
+];
+
+const state={ name:"", activeAgent:null, agents:{} };
+function defaultAgentState(){ return {messages:[], unread:0, lastSeen:0}; }
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      const saved=JSON.parse(raw);
+      state.name=saved.name||"";
+      state.agents=saved.agents||{};
+    }
+  }catch(e){}
+  AGENTS.forEach(a=>{ if(!state.agents[a.id]) state.agents[a.id]=defaultAgentState(); });
+}
+function saveState(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){} }
+function agentById(id){ return AGENTS.find(a=>a.id===id); }
+
+const $=s=>document.querySelector(s);
+const pageList=$("#pageList"), pageChat=$("#pageChat"), contactList=$("#contactList"), searchInput=$("#searchInput");
+const chatEl=$("#chat"), inputEl=$("#input"), sendBtn=$("#sendBtn"), chatName=$("#chatName"), chatAvatar=$("#chatAvatar"), chatStatus=$("#chatStatus");
+const onboarding=$("#onboarding"), nameInput=$("#nameInput"), startBtn=$("#startBtn");
+
+function nowTime(){ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function formatListTime(ts){ if(!ts) return ""; const d=new Date(ts), now=new Date(); if(d.toDateString()===now.toDateString()) return nowTime(); return (d.getMonth()+1)+"/"+d.getDate(); }
+
+// ================= 列表渲染 =================
+function renderList(){
+  const q=(searchInput.value||"").trim().toLowerCase();
+  contactList.innerHTML="";
+  AGENTS.forEach(a=>{
+    const as=state.agents[a.id];
+    const last=as.messages.length?as.messages[as.messages.length-1]:null;
+    if(q && a.name.toLowerCase().indexOf(q)<0) return;
+
+    const item=document.createElement("div"); item.className="contact-item";
+    item.onclick=()=>openChat(a.id);
+
+    const av=document.createElement("div"); av.className="avatar";
+    av.innerHTML = `<img src="${a.avatar}">`;
+    
+    if(a.online){ 
+      const dot=document.createElement("span"); 
+      dot.style.cssText="position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid #0b0b0d;"; 
+      av.appendChild(dot); 
+    }
+
+    const info=document.createElement("div"); info.className="info";
+    const row1=document.createElement("div"); row1.className="row1";
+    row1.innerHTML=`<div class="name">${a.name}</div><div class="time">${formatListTime(last?last.t:0)}</div>`;
+    
+    const row2=document.createElement("div"); row2.className="row2";
+    let preview = last? (last.who==="me"?"你: ":"")+last.text : "还没有消息";
+    row2.innerHTML=`<div class="preview">${preview}</div>`;
+    if(as.unread>0){ const bd=document.createElement("div"); bd.className="badge"; bd.textContent=as.unread; row2.appendChild(bd); }
+
+    info.appendChild(row1); info.appendChild(row2);
+    item.appendChild(av); item.appendChild(info);
+    contactList.appendChild(item);
+  });
+}
+
+// ================= 聊天页 =================
+let isGenerating=false;
+
+function openChat(id){
+  state.activeAgent=id; const a=agentById(id), as=state.agents[id];
+  as.unread=0; saveState();
+  chatName.textContent=a.name; 
+  chatAvatar.innerHTML = `<img src="${a.avatar}">`;
+  chatStatus.textContent=a.online?"在线":"离线";
+  
+  pageList.classList.add("hidden"); pageChat.classList.remove("hidden");
+  requestAnimationFrame(()=>pageChat.classList.add("active"));
+  
+  renderMessages(); inputEl.value=""; setTimeout(()=>inputEl.focus(),100);
+
+  if(as.messages.length===0){
+    pushMessage(a, a.id==="anby"?"喂，能听到吗？":"哟，新面孔。", "other");
+  }
+}
+
+function closeChat(){
+  pageChat.classList.remove("active");
+  setTimeout(()=>{ pageChat.classList.add("hidden"); pageList.classList.remove("hidden"); renderList(); },250);
+  const as=state.agents[state.activeAgent]; if(as) { as.lastSeen=Date.now(); saveState(); }
+  state.activeAgent=null;
+}
+
+function renderMessages(){
+  const as=state.agents[state.activeAgent];
+  chatEl.innerHTML="";
+  if(!as) return;
+  as.messages.forEach(m=>renderMsgDOM(m));
+  scrollBottom();
+}
+
+function renderMsgDOM(m){
+  const d=document.createElement("div");
+  d.className=`msg ${m.who}`;
+  
+  let html = m.text;
+  if(m.who==="me"){
+    html += `<span class="t">${nowTime()}</span><span class="tick ${m.read?'read':''}">✓✓</span>`;
+  } else if (m.who==="other") {
+    html += `<span class="t">${nowTime()}</span>`;
+  }
+  d.innerHTML = html;
+  chatEl.appendChild(d);
+  scrollBottom();
+  return d;
+}
+
+function scrollBottom(){ chatEl.scrollTop = chatEl.scrollHeight; }
+
+function pushMessage(agent, text, who){
+  const as=state.agents[agent.id];
+  const msg={text, who, t:Date.now(), read:false};
+  as.messages.push(msg); as.lastSeen=Date.now(); saveState();
+
+  if(state.activeAgent===agent.id){
+    const el = renderMsgDOM(msg);
+    return el;
+  } else if (who==="other") {
+    as.unread=(as.unread||0)+1; saveState();
+  }
+}
+
+function showTyping(){
+  if(document.getElementById("typing")) return;
+  const d=document.createElement("div"); d.className="typing"; d.id="typing";
+  d.innerHTML="<span></span><span></span><span></span>";
+  chatEl.appendChild(d); scrollBottom();
+}
+function hideTyping(){ const t=document.getElementById("typing"); if(t) t.remove(); }
+
+// ================= 核心：调用 Render 后端 =================
+async function callDeepSeek(agent, history) {
+  const messages = history.slice(-10).map(m => ({
+    role: m.who === "me" ? "user" : "assistant",
+    content: m.text
+  }));
+
+  // 你的 Render 后端地址
+  const BACKEND_URL = "https://zzz-knockknock-4.onrender.com/api";
+
+  try {
+    const res = await fetch(BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: messages,
+        system_prompt: agent.systemPrompt
+      })
+    });
+    
+    const data = await res.json();
+    if(data.reply) {
+      // 强行用正则把可能残留的括号删掉（双保险）
+      let cleanText = data.reply.replace(/（.*?）/g, '').replace(/\(.*?\)/g, '').replace(/【.*?】/g, '').replace(/\[.*?\]/g, '').trim();
+      return cleanText || "……";
+    }
+    return "（信号不好，没听清）";
+  } catch (error) {
+    return "（连接中断，再发一次试试）";
+  }
+}
+
+// ================= 交互逻辑 =================
+async function sendUserMsg(){
+  const text = inputEl.value.trim();
+  if(!text || isGenerating) return;
+  const agent = agentById(state.activeAgent);
+  const as = state.agents[agent.id];
+  
+  inputEl.value="";
+  // 发送消息
+  const msgEl = pushMessage(agent, text, "me");
+  
+  // 延迟变成已读（双蓝勾）
+  setTimeout(() => {
+    const tick = msgEl.querySelector(".tick");
+    if(tick) tick.classList.add("read");
+    as.messages[as.messages.length-1].read = true;
+    saveState();
+  }, 1000);
+
+  // 请求 AI
+  isGenerating = true;
+  showTyping();
+  try {
+    const reply = await callDeepSeek(agent, as.messages);
+    hideTyping();
+    pushMessage(agent, reply, "other");
+  } catch(e) {
+    hideTyping();
+    pushMessage(agent, "信号断断续续的，你刚才说什么？", "other");
+  }
+  isGenerating = false;
+}
+
+// ================= 绑定事件 =================
+$("#notifyBtn").onclick = () => { alert("通知功能在网页预览里受限，套壳成 App 后可用"); };
+$("#backBtn").onclick = closeChat;
+searchInput.oninput = renderList;
+sendBtn.onclick = sendUserMsg;
+inputEl.onkeydown = e => { if(e.key==="Enter") sendUserMsg(); };
+
+startBtn.onclick = () => {
+  const n = nameInput.value.trim();
+  if(!n) return;
+  state.name=n; saveState();
+  onboarding.classList.add("hidden");
+  renderList();
+};
+
+// ================= 启动 =================
+loadState();
+if(state.name) onboarding.classList.add("hidden");
+renderList();
+
+})();
+</script>
+</body>
+</html>
